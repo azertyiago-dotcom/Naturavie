@@ -2,13 +2,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-void main() {
-  runApp(const NaturoApp());
-}
+void main() => runApp(const NaturoApp());
 
 class NaturoApp extends StatelessWidget {
   const NaturoApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -16,11 +13,7 @@ class NaturoApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2E6F40),
-          surface: const Color(0xFFF7F9F7),
-        ),
-        fontFamily: 'Roboto',
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2E6F40), surface: const Color(0xFFF7F9F7)),
       ),
       home: const HomeScreen(),
     );
@@ -28,248 +21,170 @@ class NaturoApp extends StatelessWidget {
 }
 
 class FicheNaturo {
-  final String id;
-  final String titre;
-  final List<String> tags;
-  final String resume;
-  final List<String> sources;
-  final List<String> hygieneVie;
-  final List<String> solutionsNaturelles;
-
-  FicheNaturo({
-    required this.id,
-    required this.titre,
-    required this.tags,
-    required this.resume,
-    required this.sources,
-    required this.hygieneVie,
-    required this.solutionsNaturelles,
-  });
-
-  factory FicheNaturo.fromJson(Map<String, dynamic> json) {
-    return FicheNaturo(
-      id: json['id'],
-      titre: json['titre'],
-      tags: List<String>.from(json['tags']),
-      resume: json['resume'],
-      sources: List<String>.from(json['sources']),
-      hygieneVie: List<String>.from(json['hygiene_vie']),
-      solutionsNaturelles: List<String>.from(json['solutions_naturelles']),
-    );
-  }
+  final String id, titre, resume;
+  final List<String> tags, sources, hygieneVie, solutionsNaturelles;
+  FicheNaturo({required this.id, required this.titre, required this.tags, required this.resume, required this.sources, required this.hygieneVie, required this.solutionsNaturelles});
+  factory FicheNaturo.fromJson(Map<String, dynamic> j) => FicheNaturo(
+    id: j['id'], titre: j['titre'], tags: List<String>.from(j['tags']), resume: j['resume'],
+    sources: List<String>.from(j['sources']), hygieneVie: List<String>.from(j['hygiene_vie']), solutionsNaturelles: List<String>.from(j['solutions_naturelles']),
+  );
 }
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  List<FicheNaturo> _toutesLesFiches = [];
-  List<FicheNaturo> _fichesAffichees = [];
-  bool _isLoading = true;
-
-  final List<String> _suggestions = [
-    'stress boutons',
-    'fatigue',
-    'digestion',
-    'sommeil',
-    'mal de tete',
-    'immunite'
-  ];
+  final _ctrl = TextEditingController();
+  List<FicheNaturo> _all = [], _filtered = [];
+  bool _loading = true;
+  final _tags = ['stress boutons', 'fatigue', 'digestion', 'sommeil', 'mal de tete', 'immunite'];
 
   @override
   void initState() {
     super.initState();
-    _chargerDonnees();
-  }
-
-  Future<void> _chargerDonnees() async {
-    final String response = await rootBundle.loadString('assets/data.json');
-    final List<dynamic> data = json.decode(response);
-    setState(() {
-      _toutesLesFiches = data.map((item) => FicheNaturo.fromJson(item)).toList();
-      _fichesAffichees = _toutesLesFiches;
-      _isLoading = false;
+    rootBundle.loadString('assets/data.json').then((s) {
+      final list = (json.decode(s) as List).map((e) => FicheNaturo.fromJson(e)).toList();
+      setState(() { _all = _filtered = list; _loading = false; });
     });
   }
 
-  String _normaliser(String texte) {
-    const avecAccents = 'àáâãäåçèéêëìíîïñòóôõöùúûüýÿÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ';
-    const sansAccents = 'aaaaaaceeeeiiiinooooouuuuyyAAAAAACEEEEIIIINOOOOOUUUUY';
-    String resultat = texte.toLowerCase();
-    for (int i = 0; i < avecAccents.length; i++) {
-      resultat = resultat.replaceAll(avecAccents[i], sansAccents[i]);
-    }
-    return resultat;
+  String _norm(String t) {
+    const a = 'àáâãäåçèéêëìíîïñòóôõöùúûüýÿÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ';
+    const b = 'aaaaaaceeeeiiiinooooouuuuyyAAAAAACEEEEIIIINOOOOOUUUUY';
+    String r = t.toLowerCase();
+    for (int i = 0; i < a.length; i++) { r = r.replaceAll(a[i], b[i]); }
+    return r;
   }
 
-  void _filtrerFiches(String requete) {
-    if (requete.trim().isEmpty) {
-      setState(() => _fichesAffichees = _toutesLesFiches);
-      return;
-    }
-
-    final motsCles = _normaliser(requete)
-        .split(RegExp(r'[\s,+]+'))
-        .where((m) => m.length > 1)
-        .toList();
-
-    List<MapEntry<FicheNaturo, int>> fichesScorees = [];
-
-    for (var fiche in _toutesLesFiches) {
+  void _search(String q) {
+    if (q.trim().isEmpty) { setState(() => _filtered = _all); return; }
+    final mots = _norm(q).split(RegExp(r'[\s,+]+')).where((m) => m.length > 1).toList();
+    final scored = <MapEntry<FicheNaturo, int>>[];
+    for (var f in _all) {
       int score = 0;
-      final texteRecherche = _normaliser(
-        '${fiche.titre} ${fiche.tags.join(' ')} ${fiche.resume}',
-      );
-
-      for (var mot in motsCles) {
-        if (fiche.tags.any((t) => _normaliser(t).contains(mot))) {
-          score += 3;
-        } else if (texteRecherche.contains(mot)) {
-          score += 1;
-        }
+      final txt = _norm('${f.titre} ${f.tags.join(' ')} ${f.resume}');
+      for (var m in mots) {
+        if (f.tags.any((t) => _norm(t).contains(m))) score += 3;
+        else if (txt.contains(m)) score += 1;
       }
-
-      if (score > 0) {
-        fichesScorees.add(MapEntry(fiche, score));
-      }
+      if (score > 0) scored.add(MapEntry(f, score));
     }
-
-    fichesScorees.sort((a, b) => b.value.compareTo(a.value));
-
-    setState(() {
-      _fichesAffichees = fichesScorees.map((e) => e.key).toList();
-    });
+    scored.sort((a, b) => b.value.compareTo(a.value));
+    setState(() => _filtered = scored.map((e) => e.key).toList());
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
-          children: [
-            Icon(Icons.spa, color: Color(0xFF2E6F40)),
-            SizedBox(width: 8),
-            Text('NaturoConseil', style: TextStyle(fontWeight: FontWeight.bold)),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.info_outline),
-            onPressed: () => _afficherAvertissement(context),
-          ),
-        ],
+        title: const Row(children: [Icon(Icons.spa, color: Color(0xFF2E6F40)), SizedBox(width: 8), Text('NaturoConseil', style: TextStyle(fontWeight: FontWeight.bold))]),
+        actions: [IconButton(icon: const Icon(Icons.info_outline), onPressed: () => showDialog(context: context, builder: (c) => AlertDialog(
+          title: const Text('Avertissement Santé'),
+          content: const Text("Ces conseils relèvent de l'hygiène de vie et de la naturopathie. Ils ne remplacent pas un avis médical."),
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Compris'))],
+        )))],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: SearchBar(
-                    controller: _searchController,
-                    hintText: 'Ex: stress boutons, fatigue...',
-                    leading: const Icon(Icons.search, color: Color(0xFF2E6F40)),
-                    trailing: [
-                      if (_searchController.text.isNotEmpty)
-                        IconButton(
-                          icon: const Icon(Icons.clear),
-                          onPressed: () {
-                            _searchController.clear();
-                            _filtrerFiches('');
-                          },
-                        ),
-                    ],
-                    onChanged: _filtrerFiches,
-                    elevation: WidgetStateProperty.all(1),
-                    backgroundColor: WidgetStateProperty.all(Colors.white),
+      body: _loading ? const Center(child: CircularProgressIndicator()) : Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: SearchBar(
+            controller: _ctrl, hintText: 'Ex: stress boutons, fatigue...', leading: const Icon(Icons.search, color: Color(0xFF2E6F40)),
+            trailing: [if (_ctrl.text.isNotEmpty) IconButton(icon: const Icon(Icons.clear), onPressed: () { _ctrl.clear(); _search(''); })],
+            onChanged: _search, elevation: WidgetStateProperty.all(1), backgroundColor: WidgetStateProperty.all(Colors.white),
+          ),
+        ),
+        SizedBox(
+          height: 40,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), itemCount: _tags.length,
+            itemBuilder: (_, i) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ActionChip(
+                label: Text(_tags[i], style: const TextStyle(fontSize: 12)), backgroundColor: const Color(0xFFE8F3EA), side: BorderSide.none,
+                onPressed: () { _ctrl.text = _tags[i]; _search(_tags[i]); },
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: _filtered.isEmpty ? const Center(child: Text("Aucune fiche trouvée.\nEssayez d'autres mots-clés.", textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16), itemCount: _filtered.length,
+              itemBuilder: (_, i) {
+                final f = _filtered[i];
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12), elevation: 0, color: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Colors.grey.shade200)),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(fiche: f))),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(f.titre, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF1B4326))),
+                        const SizedBox(height: 6),
+                        Text(f.resume, style: TextStyle(fontSize: 14, color: Colors.grey.shade700)),
+                        const SizedBox(height: 10),
+                        Wrap(spacing: 6, runSpacing: -6, children: f.tags.take(4).map((t) => Chip(
+                          label: Text('#$t', style: const TextStyle(fontSize: 11)), padding: EdgeInsets.zero,
+                          visualDensity: VisualDensity.compact, backgroundColor: const Color(0xFFF2F6F3), side: BorderSide.none,
+                        )).toList()),
+                      ]),
+                    ),
                   ),
-                ),
-                SizedBox(
-                  height: 40,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    itemCount: _suggestions.length,
-                    itemBuilder: (context, index) {
-                      final suggestion = _suggestions[index];
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: ActionChip(
-                          label: Text(suggestion, style: const TextStyle(fontSize: 12)),
-                          backgroundColor: const Color(0xFFE8F3EA),
-                          side: BorderSide.none,
-                          onPressed: () {
-                            _searchController.text = suggestion;
-                            _filtrerFiches(suggestion);
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: _fichesAffichees.isEmpty
-                      ? const Center(
-                          child: Text(
-                            "Aucune fiche trouvée pour ces symptômes.\nEssayez d'autres mots-clés.",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: _fichesAffichees.length,
-                          itemBuilder: (context, index) {
-                            final fiche = _fichesAffichees[index];
-                            return Card(
-                              margin: const EdgeInsets.only(bottom: 12),
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                side: BorderSide(color: Colors.grey.shade200),
-                              ),
-                              color: Colors.white,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(16),
-                                onTap: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => DetailScreen(fiche: fiche),
-                                  ),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        fiche.titre,
-                                        style: const TextStyle(
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFF1B4326),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        fiche.resume,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: Colors.grey.shade700,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 10),
-                                      Wrap(
-                                        spacing: 6,
-                                        runSpacing: -6,
-                                        children: fiche.tags.take(4).map((tag) {
-                                          return Chip(
-                                            label: Text('#$tag', style: const TextStyle(fontSize: 11)),
-                                            padding: EdgeInsets.zero,
-                                            visualDensity: VisualDensity.compact,
+                );
+              },
+            ),
+        ),
+      ]),
+    );
+  }
+}
+
+class DetailScreen extends StatelessWidget {
+  final FicheNaturo fiche;
+  const DetailScreen({super.key, required this.fiche});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Analyse Holistique')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(fiche.titre, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF1B4326))),
+          const SizedBox(height: 8),
+          Text(fiche.resume, style: const TextStyle(fontSize: 15, height: 1.4)),
+          const SizedBox(height: 20),
+          _sec('1. Sources possibles (Le Terrain)', Icons.psychology_alt, Colors.orange.shade800, fiche.sources),
+          _sec("2. Conseils d'hygiène de vie", Icons.favorite_border, Colors.blue.shade700, fiche.hygieneVie),
+          _sec('3. Solutions naturelles', Icons.eco, const Color(0xFF2E6F40), fiche.solutionsNaturelles),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: Colors.amber.shade50, borderRadius: BorderRadius.circular(12)),
+            child: const Text('⚠️ Précaution : Plantes et huiles essentielles déconseillées aux femmes enceintes, allaitantes ou sous traitement médical.', style: TextStyle(fontSize: 12)),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _sec(String titre, IconData icone, Color couleur, List<String> items) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16), padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.grey.shade200)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [Icon(icone, color: couleur), const SizedBox(width: 8), Expanded(child: Text(titre, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: couleur)))]),
+        const Divider(height: 20),
+        ...items.map((item) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('• ', style: TextStyle(color: couleur, fontWeight: FontWeight.bold)), Expanded(child: Text(item, style: const TextStyle(height: 1.3))),
+        ]))),
+      ]),
+    );
+  }
+}
