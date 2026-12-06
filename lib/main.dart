@@ -188,3 +188,112 @@ class DetailScreen extends StatelessWidget {
     );
   }
 }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Row(children: [Icon(Icons.spa, color: Color(0xFF2E6F40)), SizedBox(width: 8), Text('NaturoConseil', style: TextStyle(fontWeight: FontWeight.bold))]),
+        actions: [
+          if (_ctrl.text.isNotEmpty) IconButton(icon: const Icon(Icons.refresh), onPressed: _reset),
+          IconButton(icon: const Icon(Icons.info_outline), onPressed: () => showDialog(context: context, builder: (c) => AlertDialog(
+            title: const Text('Avertissement Santé'),
+            content: const Text("Ces conseils relèvent de l'hygiène de vie et de la naturopathie. Ils ne remplacent pas un avis médical."),
+            actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Compris'))],
+          ))),
+        ],
+      ),
+      body: _loading ? const Center(child: CircularProgressIndicator()) : Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: TextField(
+            controller: _ctrl, onChanged: _search, textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: 'Tapez vos symptômes (ex: stress boutons)...', prefixIcon: const Icon(Icons.search, color: Color(0xFF2E6F40)),
+              suffixIcon: _ctrl.text.isNotEmpty ? IconButton(icon: const Icon(Icons.close), onPressed: _reset) : null,
+              filled: true, fillColor: Colors.white, contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide(color: Colors.grey.shade300)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide(color: Colors.grey.shade300)),
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 40,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), itemCount: _tags.length,
+            itemBuilder: (_, i) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ActionChip(label: Text(_tags[i], style: const TextStyle(fontSize: 12)), backgroundColor: const Color(0xFFE8F3EA), side: BorderSide.none, onPressed: () { _ctrl.text = _tags[i]; _search(_tags[i]); }),
+            ),
+          ),
+        ),
+        if (_ctrl.text.isNotEmpty) Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text('${_filtered.length} résultat(s)', style: TextStyle(color: Colors.grey.shade700, fontSize: 13)),
+            TextButton.icon(onPressed: _reset, icon: const Icon(Icons.refresh, size: 16), label: const Text('Tout afficher')),
+          ]),
+        ),
+        Expanded(
+          child: _filtered.isEmpty ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text("Aucune fiche trouvée.", style: TextStyle(color: Colors.grey)), const SizedBox(height: 12),
+            ElevatedButton.icon(onPressed: _reset, icon: const Icon(Icons.refresh), label: const Text('Réinitialiser')),
+          ]))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16), itemCount: _filtered.length,
+              itemBuilder: (_, i) {
+                final f = _filtered[i];
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12), elevation: 0, color: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Colors.grey.shade200)),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(fiche: f))),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(f.titre, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF1B4326))),
+                        const SizedBox(height: 6), Text(f.resume, style: TextStyle(fontSize: 14, color: Colors.grey.shade700)), const SizedBox(height: 10),
+                        Wrap(spacing: 6, runSpacing: -6, children: f.tags.take(4).map((t) => Chip(label: Text('#$t', style: const TextStyle(fontSize: 11)), padding: EdgeInsets.zero, visualDensity: VisualDensity.compact, backgroundColor: const Color(0xFFF2F6F3), side: BorderSide.none)).toList()),
+                      ]),
+                    ),
+                  ),
+                );
+              },
+            ),
+        ),
+      ]),
+    );
+  }
+}
+
+class DetailScreen extends StatelessWidget {
+  final FicheNaturo fiche;
+  const DetailScreen({super.key, required this.fiche});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Analyse Holistique')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(fiche.titre, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF1B4326))),
+          const SizedBox(height: 8), Text(fiche.resume, style: const TextStyle(fontSize: 15, height: 1.4)), const SizedBox(height: 20),
+          _sec('1. Sources possibles (Le Terrain)', Icons.psychology_alt, Colors.orange.shade800, fiche.sources),
+          _sec("2. Conseils d'hygiène de vie", Icons.favorite_border, Colors.blue.shade700, fiche.hygieneVie),
+          _sec('3. Solutions naturelles complètes', Icons.eco, const Color(0xFF2E6F40), fiche.solutionsNaturelles),
+          const SizedBox(height: 16),
+          Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.amber.shade50, borderRadius: BorderRadius.circular(12)), child: const Text('⚠️ Précaution : Plantes et huiles essentielles déconseillées aux femmes enceintes, allaitantes ou sous traitement médical.', style: TextStyle(fontSize: 12))),
+        ]),
+      ),
+    );
+  }
+  Widget _sec(String titre, IconData icone, Color couleur, List<String> items) => Container(
+    margin: const EdgeInsets.only(bottom: 16), padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.grey.shade200)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [Icon(icone, color: couleur), const SizedBox(width: 8), Expanded(child: Text(titre, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: couleur)))]),
+      const Divider(height: 20),
+      ...items.map((item) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('• ', style: TextStyle(color: couleur, fontWeight: FontWeight.bold)), Expanded(child: Text(item, style: const TextStyle(height: 1.35)))]))),
+    ]),
+  );
+}
