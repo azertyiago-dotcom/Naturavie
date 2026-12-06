@@ -24,16 +24,16 @@ jobs:
           channel: 'stable'
 
       - name: Initialisation du projet Android
-        run: flutter create . --platforms=android
+        run: flutter create . --platforms=android --no-overwrite
 
       - name: Téléchargement des dépendances
         run: flutter pub get
 
-      - name: Compilation de l'APK optimisé
-        run: flutter build apk --release --split-per-abi
+      - name: Compilation de l'APK
+        run: flutter build apk --release
 
       - name: Publication de l'APK
         uses: actions/upload-artifact@v4
         with:
           name: NaturoConseil-APK
-          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
