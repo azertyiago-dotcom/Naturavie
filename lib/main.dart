@@ -17,7 +17,7 @@ class NaturoApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2E6F40), // Vert forêt apaisant
+          seedColor: const Color(0xFF2E6F40),
           surface: const Color(0xFFF7F9F7),
         ),
         fontFamily: 'Roboto',
@@ -97,7 +97,6 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  // Normalisation : enlève les accents et met en minuscule
   String _normaliser(String texte) {
     const avecAccents = 'àáâãäåçèéêëìíîïñòóôõöùúûüýÿÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ';
     const sansAccents = 'aaaaaaceeeeiiiinooooouuuuyyAAAAAACEEEEIIIINOOOOOUUUUY';
@@ -108,7 +107,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return resultat;
   }
 
-  // Algorithme de recherche avec score de pertinence
   void _filtrerFiches(String requete) {
     if (requete.trim().isEmpty) {
       setState(() => _fichesAffichees = _toutesLesFiches);
@@ -130,9 +128,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
       for (var mot in motsCles) {
         if (fiche.tags.any((t) => _normaliser(t).contains(mot))) {
-          score += 3; // Forte priorité si le mot est dans les symptômes (tags)
+          score += 3;
         } else if (texteRecherche.contains(mot)) {
-          score += 1; // Priorité secondaire si dans le texte
+          score += 1;
         }
       }
 
@@ -141,7 +139,6 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
 
-    // Trie du score le plus élevé au plus bas
     fichesScorees.sort((a, b) => b.value.compareTo(a.value));
 
     setState(() {
@@ -171,7 +168,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                // Barre de recherche
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                   child: SearchBar(
@@ -193,8 +189,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     backgroundColor: WidgetStateProperty.all(Colors.white),
                   ),
                 ),
-
-                // Suggestions rapides
                 SizedBox(
                   height: 40,
                   child: ListView.builder(
@@ -218,15 +212,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
                 ),
-
                 const SizedBox(height: 8),
-
-                // Liste des résultats
                 Expanded(
                   child: _fichesAffichees.isEmpty
                       ? const Center(
                           child: Text(
-                            'Aucune fiche trouvée pour ces symptômes.\nEssayez d\'autres mots-clés.',
+                            "Aucune fiche trouvée pour ces symptômes.\nEssayez d'autres mots-clés.",
                             textAlign: TextAlign.center,
                             style: TextStyle(color: Colors.grey),
                           ),
@@ -277,3 +268,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       Wrap(
                                         spacing: 6,
                                         runSpacing: -6,
+                                        children: fiche.tags.take(4).map((tag) {
+                                          return Chip(
+                                            label: Text('#$tag', style: const TextStyle(fontSize: 11)),
+                                            padding: EdgeInsets.zero,
+                                            visualDensity: VisualDensity.compact,
