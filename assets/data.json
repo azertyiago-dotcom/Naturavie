@@ -1,0 +1,128 @@
+[
+  {
+    "id": "1",
+    "titre": "Axe Stress - Peau (Cortisol & Sébum)",
+    "tags": ["stress", "boutons", "acne", "anxiete", "peau grasse", "nervosite"],
+    "resume": "Le stress chronique stimule la production de cortisol, ce qui excite les glandes sébacées et favorise l'inflammation cutanée.",
+    "sources": [
+      "Pic de cortisol (hormone du stress) stimulant la production de sébum.",
+      "Micro-inflammation intestinale liée à l'anxiété (axe intestin-cerveau).",
+      "Épuisement des réserves en zinc et magnésium."
+    ],
+    "hygiene_vie": [
+      "Pratiquer 5 minutes de cohérence cardiaque 3 fois par jour.",
+      "Réduire les sucres raffinés et produits laitiers qui amplifient la réponse inflammatoire.",
+      "Nettoyer la peau avec un savon doux sans savon (pH neutre)."
+    ],
+    "solutions_naturelles": [
+      "Phytothérapie : Bardane ou Pensée sauvage (drainage cutané) + Rhodiola (gestion du stress).",
+      "Oligothérapie : Zinc (15 mg/jour à jeun) et Magnésium bisglycinate.",
+      "Aromathérapie : 1 goutte d'HE de Tea Tree (Arbre à thé) diluée localement sur le bouton."
+    ]
+  },
+  {
+    "id": "2",
+    "titre": "Surcharge Hépatique & Digestion Lente",
+    "tags": ["fatigue", "boutons", "digestion", "lourdeur", "nausées", "teint terne", "foie", "reveil nocturne"],
+    "resume": "Lorsque le foie est saturé, la peau prend le relais comme émonctoire secondaire, provoquant des imperfections et une fatigue après les repas.",
+    "sources": [
+      "Excès d'aliments transformés, graisses saturées ou alcool.",
+      "Ralentissement de la sécrétion biliaire.",
+      "Réveils fréquents entre 1h et 3h du matin."
+    ],
+    "hygiene_vie": [
+      "Appliquer une bouillotte chaude sur le foie (sous les côtes à droite) 20 min après le dîner.",
+      "Privilégier les légumes amers (endive, roquette, artichaut, radis noir).",
+      "Boire un verre d'eau tiède le matin à jeun."
+    ],
+    "solutions_naturelles": [
+      "Phytothérapie : Desmodium, Chardon-Marie ou Romarin en infusion.",
+      "Gemmothérapie : Macérat de bourgeons de Romarin ou de Genévrier.",
+      "Aromathérapie : 1 goutte d'essence de Citron sur un support neutre le matin (déconseillé si calculs biliaires)."
+    ]
+  },
+  {
+    "id": "3",
+    "titre": "Épuisement Nerveux & Troubles du Sommeil",
+    "tags": ["insomnie", "sommeil", "fatigue", "stress", "reveil", "irritabilite", "epuisement"],
+    "resume": "Une hyperactivité mentale empêche la sécrétion naturelle de mélatonine et maintient le système nerveux en état d'alerte.",
+    "sources": [
+      "Exposition tardive à la lumière bleue des écrans.",
+      "Carence en neurotransmetteurs apaisants (GABA, sérotonine).",
+      "Surcharge mentale et manque de coupure en fin de journée."
+    ],
+    "hygiene_vie": [
+      "Couper tous les écrans au moins 1 heure avant le coucher.",
+      "Maintenir la chambre à une température fraîche (18°C maximum).",
+      "Consommer une collation riche en tryptophane vers 17h (banane, amandes, chocolat noir)."
+    ],
+    "solutions_naturelles": [
+      "Phytothérapie : Passiflore, Valériane ou Aubépine en tisane ou extrait sec le soir.",
+      "Aromathérapie : Diffusion d'HE de Lavande vraie ou Petit Grain Bigarade 30 min avant de dormir.",
+      "Micronutrition : Magnésium marin ou bisglycinate associé à la vitamine B6."
+    ]
+  },
+  {
+    "id": "4",
+    "titre": "Déséquilibre du Microbiote & Ballonnements",
+    "tags": ["ballonnements", "gaz", "ventre gonfle", "digestion", "transit", "constipation", "diarrhee", "stress"],
+    "resume": "Une fermentation excessive dans l'intestin indique souvent un déséquilibre de la flore intestinale ou une mastication insuffisante.",
+    "sources": [
+      "Dysbiose intestinale (déséquilibre entre bonnes et mauvaises bactéries).",
+      "Repas pris trop rapidement ou dans un contexte de stress.",
+      "Sensibilité aux FODMAPs (sucres fermentescibles)."
+    ],
+    "hygiene_vie": [
+      "Mastiquer chaque bouchée jusqu'à la liquéfaction avant d'avaler.",
+      "Éviter de boire de grandes quantités d'eau pendant le repas (boire entre les repas).",
+      "Marcher 10 à 15 minutes après le déjeuner."
+    ],
+    "solutions_naturelles": [
+      "Phytothérapie : Tisane carminative (Fenouil, Anis vert, Menthe poivrée, Mélisse).",
+      "Compléments : Cure de probiotiques multi-souches et L-Glutamine (pour la muqueuse).",
+      "Urgence gaz : Charbon végétal activé (à prendre à 2h d'écart de tout médicament)."
+    ]
+  },
+  {
+    "id": "5",
+    "titre": "Baisse d'Immunité & Fatigue Hivernale",
+    "tags": ["rhume", "fatigue", "immunite", "gorge", "froid", "virus", "faiblesse"],
+    "resume": "La baisse de luminosité et le froid sollicitent davantage l'organisme, épuisant les réserves vitaminiques.",
+    "sources": [
+      "Déficit en Vitamine D lié au manque d'ensoleillement.",
+      "Muqueuses respiratoires asséchées par le chauffage.",
+      "Manque de sommeil réparateur."
+    ],
+    "hygiene_vie": [
+      "Aérer les pièces de vie 10 minutes chaque matin, même en hiver.",
+      "Pratiquer le lavage de nez quotidien à l'eau de mer isotonique.",
+      "S'exposer à la lumière du jour au moins 20 minutes par jour."
+    ],
+    "solutions_naturelles": [
+      "Ruche : Propolis pure à mâcher (gorge) et Gelée royale en cure de 3 semaines.",
+      "Phytothérapie : Échinacée (en prévention courte) et Thym en infusion avec du miel.",
+      "Aromathérapie : HE de Ravintsara (2 gouttes sur les poignets le matin en prévention)."
+    ]
+  },
+  {
+    "id": "6",
+    "titre": "Tensions Musculaires & Maux de Tête",
+    "tags": ["mal de tete", "migraine", "tension", "nuque", "douleur", "stress", "yeux"],
+    "resume": "Les céphalées de tension sont fréquemment liées à une contraction inconsciente des trapèzes et à une déshydratation légère.",
+    "sources": [
+      "Posture prolongée devant un ordinateur.",
+      "Déshydratation cellulaire.",
+      "Contraction nerveuse liée au stress accumulé."
+    ],
+    "hygiene_vie": [
+      "Boire 1,5 à 2 litres d'eau faiblement minéralisée par jour.",
+      "Faire des pauses visuelles toutes les 20 minutes (regarder au loin).",
+      "Étirer doucement les cervicales et relâcher les épaules."
+    ],
+    "solutions_naturelles": [
+      "Aromathérapie : 1 goutte d'HE de Menthe poivrée sur les tempes (loin des yeux) et la nuque.",
+      "Phytothérapie : Grande Camomille ou Saule blanc.",
+      "Minéraux : Bain de pieds chaud ou bain au sel d'Epsom (riche en magnésium)."
+    ]
+  }
+]
