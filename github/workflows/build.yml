@@ -1,0 +1,39 @@
+name: Build APK NaturoConseil
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v4
+
+      - name: Configuration de Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Installation de Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Initialisation du projet Android
+        run: flutter create . --platforms=android
+
+      - name: Téléchargement des dépendances
+        run: flutter pub get
+
+      - name: Compilation de l'APK optimisé
+        run: flutter build apk --release --split-per-abi
+
+      - name: Publication de l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NaturoConseil-APK
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
